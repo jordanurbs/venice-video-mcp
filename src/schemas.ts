@@ -270,7 +270,7 @@ export const MediaGenerateVideos = z.object({
 }).strict();
 
 // Seedance 2.5 renders come back as 480p drafts (harness rule 67). This turns
-// approved drafts into the same takes at 1080p, in place.
+// approved drafts into the same takes at 1080p or 4k, in place.
 export const MediaUpgradeDrafts = z.object({
   action: z.literal('upgrade_drafts'),
   project: Project,
@@ -278,8 +278,11 @@ export const MediaUpgradeDrafts = z.object({
   files: z.array(z.string()).optional().describe(
     'Approved take paths (shot clips or masters). Omit to upgrade every draft in the episode.',
   ),
+  resolution: z.enum(['1080p', '4k']).default('1080p').describe(
+    'The upgrade\'s resolution: 1080p (default) or 4k. A 4k upgrade costs what a direct 4k render does.',
+  ),
   confirm: z.boolean().default(false).describe(
-    'false (default): list each draft and its 1080p quote, spend nothing. true: render them. ' +
+    'false (default): list each draft and its quote at `resolution`, spend nothing. true: render them. ' +
     'Set true only after the user has watched the drafts, approved them, and accepted the quoted total.',
   ),
 }).strict();
@@ -578,7 +581,7 @@ export const EpisodeShape = z.object({
 
 export const MediaShape = z.object({
   action: z.enum(['generate_videos', 'upgrade_drafts', 'override_audio', 'generate_music', 'validate', 'generate_ambient', 'loop'])
-    .describe('Action: generate_videos (long-running; Seedance 2.5 renders come back as 480p drafts), upgrade_drafts (after the user approves the drafts: quote, then with confirm=true render the same takes at 1080p in place), override_audio (Venice TTS or SFX), generate_music, validate, generate_ambient (Venice SFX → ambient-<layer>.mp3 in episode audio dir), loop (start loop mode — a gate-skipping live browser loop that renders the shot script continuously; returns a URL + pid and keeps running in the background)'),
+    .describe('Action: generate_videos (long-running; Seedance 2.5 renders come back as 480p drafts), upgrade_drafts (after the user approves the drafts: quote, then with confirm=true render the same takes at 1080p, or 4k with resolution=4k, in place), override_audio (Venice TTS or SFX), generate_music, validate, generate_ambient (Venice SFX → ambient-<layer>.mp3 in episode audio dir), loop (start loop mode — a gate-skipping live browser loop that renders the shot script continuously; returns a URL + pid and keeps running in the background)'),
   project: Project.describe('series slug or path'),
   episode: Episode.describe('episode number'),
   skipQa: z.boolean().optional().describe('(generate_videos) skip QA approval check'),
@@ -595,7 +598,7 @@ export const MediaShape = z.object({
   layer: z.enum(AMBIENT_LAYERS).optional().describe('(generate_ambient) ambient slot: rain-heavy | rain | crowd | quiet-night'),
   mode: z.enum(['looping', 'production']).optional().describe('(loop) REQUIRED for loop — the deliberate quality-vs-flow decision. "looping" = creative flow, lower quality (Turbo 480P, t2v→i2v chaining, identity not locked); "production" = gather usable shots, higher quality (Max R2V @768P, identity locked)'),
   budget: z.coerce.number().optional().describe('(loop) spend cap in USD, default 2; each UI Start/regenerate authorizes another budget'),
-  resolution: z.enum(['480P', '768P']).optional().describe('(loop) draft resolution; defaults 480P (looping) / 768P (production)'),
+  resolution: z.enum(['480P', '768P', '1080p', '4k']).optional().describe('(loop) draft resolution 480P | 768P; defaults 480P (looping) / 768P (production). (upgrade_drafts) 1080p (default) | 4k'),
   maxTakes: z.coerce.number().int().optional().describe('(loop) candidate takes kept per shot (ring buffer), default 3'),
   chain: z.boolean().optional().describe('(loop) i2v last-frame chaining; default on for looping, off for production. Pass false to render shots independently'),
   once: z.boolean().optional().describe('(loop) render one take per shot then stop (no regeneration)'),

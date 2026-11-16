@@ -370,7 +370,7 @@ Long-running. Set a `progressToken` in `_meta` to receive shot-by-shot updates. 
 Seedance 2.5 clips come back as **480p drafts** (Venice draft mode, the 480p price). Show them to the user before anything else is spent on them.
 
 ### `media.upgrade_drafts`
-After the user has watched the drafts and approved them, render the same takes (seed, motion, audio) at 1080p, in place of the drafts. The first call quotes and spends nothing; call again with `confirm: true` once the user accepts the total. `files` limits it to chosen takes (a montage clip upgrades its master and re-cuts it). Drafts upgrade for 7 days.
+After the user has watched the drafts and approved them, render the same takes (seed, motion, audio) at 1080p, or 4k with `"resolution": "4k"`, in place of the drafts. The first call quotes and spends nothing; call again with `confirm: true` once the user accepts the total. `files` limits it to chosen takes (a montage clip upgrades its master and re-cuts it). Drafts upgrade for 7 days.
 ```json
 {
   "action": "upgrade_drafts",
